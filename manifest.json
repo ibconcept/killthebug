@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "KillTheBug (KTB)",
+  "short_name": "KTB",
+  "version": "1.0.0",
+  "description": "Play KillTheBug, TypeBug, or Bug Maze in an arcade window.",
+  "action": {
+    "default_popup": "index.html",
+    "default_title": "KillTheBug (KTB)"
+  }
+}

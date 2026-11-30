@@ -1,39 +1,47 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
   <title>KillTheBug (KTB) — Arcade Edition</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --ink: #0f172a;
+      --cream: #fffbed;
+      --yellow: #fde047;
+      --green: #4ade80;
+      --blue: #38bdf8;
+      --pink: #f472b6;
+      --purple: #a78bfa;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+
     body {
+      min-width: 0;
       min-height: 100vh;
-      overflow: hidden;
+      min-height: 100dvh;
+      border: 8px solid var(--ink);
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      background-color: #fff4b8;
-      background-image:
-        radial-gradient(circle at 15% 20%, #a8f5e8 0%, transparent 38%),
-        radial-gradient(circle at 85% 25%, #ffd1e8 0%, transparent 40%),
-        linear-gradient(to right, rgba(30, 41, 59, 0.08) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(30, 41, 59, 0.08) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
-      color: #0f172a;
-      border: 10px solid #0f172a;
-      box-shadow: inset 0 0 0 5px #facc15, inset 0 0 40px rgba(15, 23, 42, 0.15);
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 18%, #a8f5e8 0 16%, transparent 36%),
+        radial-gradient(circle at 88% 22%, #ffd1e8 0 16%, transparent 38%),
+        linear-gradient(rgba(15, 23, 42, 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15, 23, 42, 0.07) 1px, transparent 1px),
+        #fff4b8;
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px, 100% 100%;
+      box-shadow: inset 0 0 0 4px var(--yellow);
     }
 
     body::after {
       content: "";
       position: fixed;
-      inset: 0;
+      inset: 8px;
       pointer-events: none;
       z-index: 200;
-      background: repeating-linear-gradient(
-        to bottom,
-        transparent 0px,
-        transparent 3px,
-        rgba(15, 23, 42, 0.03) 4px
-      );
+      background: repeating-linear-gradient(to bottom, transparent 0 3px, rgba(15, 23, 42, 0.025) 3px 4px);
     }
 
     .hud {
@@ -42,414 +50,221 @@
       left: 18px;
       right: 18px;
       z-index: 20;
+      min-height: 52px;
       display: flex;
-      gap: 10px;
       align-items: center;
-      flex-wrap: wrap;
-      background: #fefce8;
-      border: 3px solid #0f172a;
-      box-shadow: 4px 4px 0 #0f172a;
+      gap: 8px;
+      flex-wrap: nowrap;
+      padding: 7px 10px;
+      border: 3px solid var(--ink);
       border-radius: 10px;
-      padding: 8px 14px;
-      font-size: 13px;
+      background: transparent;
+      box-shadow: none;
+      font-size: clamp(10px, 1.5vw, 13px);
       font-weight: 800;
     }
 
     .badge {
-      background: #fde047;
-      border: 2px solid #0f172a;
-      border-radius: 6px;
-      padding: 2px 8px;
+      flex: 0 0 auto;
+      padding: 4px 7px;
+      border: 2px solid var(--ink);
+      border-radius: 7px;
+      background: var(--yellow);
       text-transform: uppercase;
     }
 
     .mode-toggle {
-      display: inline-flex;
-      background: #e2e8f0;
-      border: 2px solid #0f172a;
+      min-width: 0;
+      display: flex;
+      gap: 3px;
+      padding: 3px;
+      border: 2px solid var(--ink);
       border-radius: 8px;
-      padding: 2px;
-      gap: 2px;
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    .mode-option,
+    .restart-btn {
+      min-width: 0;
+      border: 2px solid var(--ink);
+      border-radius: 7px;
+      font: inherit;
+      font-size: clamp(9px, 1.35vw, 12px);
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
     .mode-option {
-      border: none;
-      box-shadow: none;
-      background: transparent;
-      color: #0f172a;
-      border-radius: 6px;
-      padding: 4px 10px;
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
+      padding: 5px 7px;
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: 1px 1px 0 var(--ink);
     }
 
-    .mode-option.active {
-      background: #38bdf8;
-      border: 2px solid #0f172a;
-      padding: 2px 8px;
-    }
+    .mode-option.active[data-mode="killthebug"] { background: var(--blue); }
+    .mode-option.active[data-mode="typebug"] { background: var(--pink); }
+    .mode-option.active[data-mode="bugmaze"] { background: var(--purple); }
 
-    .mode-option[data-mode="typebug"].active {
-      background: #f472b6;
-    }
-
-    .lives { letter-spacing: 2px; font-size: 15px; }
-
-    .controls {
-      margin-left: auto;
+    .stats {
+      min-width: 0;
       display: flex;
-      gap: 8px;
       align-items: center;
+      gap: clamp(5px, 1.2vw, 12px);
+      white-space: nowrap;
     }
+
+    .lives { letter-spacing: 1px; }
+
+    .controls { margin-left: auto; }
 
     .restart-btn {
-      background: #4ade80;
-      color: #0f172a;
-      border: 2px solid #0f172a;
-      box-shadow: 2px 2px 0 #0f172a;
-      border-radius: 6px;
-      padding: 4px 10px;
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: transform 0.08s ease;
+      padding: 6px 9px;
+      background: var(--green);
+      box-shadow: 2px 2px 0 var(--ink);
     }
 
-    .restart-btn:active {
-      transform: translate(2px, 2px);
-      box-shadow: none;
-    }
+    .restart-btn:active { transform: translate(2px, 2px); box-shadow: none; }
 
     .instructions {
       position: fixed;
-      bottom: 34px;
       left: 18px;
+      bottom: 34px;
       z-index: 15;
-      background: rgba(254, 252, 232, 0.92);
-      border: 2px solid #0f172a;
-      box-shadow: 3px 3px 0 #0f172a;
+      max-width: min(480px, calc(100vw - 36px));
+      max-height: 18vh;
+      overflow: hidden;
+      border: 2px solid var(--ink);
       border-radius: 8px;
+      background: rgba(254, 252, 232, 0.94);
+      box-shadow: 3px 3px 0 var(--ink);
       padding: 6px 10px;
-      font-size: 11px;
-      line-height: 1.4;
-      max-width: 450px;
+      font-size: clamp(9px, 1.4vw, 11px);
+      line-height: 1.35;
     }
 
     #bug {
       position: fixed;
-      top: 110px;
+      width: 170px;
+      height: 170px;
       left: 90px;
+      top: 110px;
+      z-index: 50;
+      display: grid;
+      place-items: center;
       font-size: 140px;
       line-height: 1;
       cursor: pointer;
-      z-index: 50;
       user-select: none;
       text-align: center;
       filter: drop-shadow(0 6px 0 rgba(15, 23, 42, 0.25));
-      transition: font-size 0.2s ease, top 0.12s ease, left 0.12s ease;
+      transition: font-size 0.18s ease, top 0.12s ease, left 0.12s ease, transform 0.18s ease;
     }
 
     .key-tag {
-      display: inline-block;
-      margin-top: 4px;
+      position: absolute;
+      left: 50%;
+      bottom: 5px;
+      transform: translateX(-50%);
       padding: 2px 12px;
-      background: #0f172a;
-      color: #fde047;
-      border: 3px solid #fde047;
-      box-shadow: 0 4px 0 #0f172a;
+      border: 3px solid var(--yellow);
       border-radius: 8px;
+      background: var(--ink);
+      color: var(--yellow);
+      box-shadow: 0 4px 0 var(--ink);
       font-size: 28px;
       font-weight: 900;
-      letter-spacing: 1px;
+    }
+
+    #maze {
+      position: fixed;
+      inset: 108px 18px 58px;
+      z-index: 40;
+      display: none;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    #mazeBoard {
+      position: relative;
+      width: min(90vw, 540px);
+      height: min(70vh, 420px);
+      max-width: calc(100vw - 52px);
+      max-height: calc(100dvh - 180px);
+      border: 4px solid var(--ink);
+      border-radius: 12px;
+      background:
+        radial-gradient(circle, rgba(15,23,42,.12) 2px, transparent 2px) 0 0 / 28px 28px,
+        #fefce8;
+      box-shadow: 6px 6px 0 var(--ink);
+      overflow: hidden;
+    }
+
+    #mazeBug {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      font-size: 34px;
+      transition: left 0.12s ease, top 0.12s ease;
     }
 
     .credits {
       position: fixed;
-      bottom: 12px;
-      left: 0;
-      right: 0;
+      left: 8px;
+      right: 8px;
+      bottom: 10px;
+      z-index: 100;
       text-align: center;
+      color: #334155;
       font-size: 10px;
       line-height: 1.2;
-      color: #334155;
-      z-index: 100;
+      pointer-events: none;
     }
 
-    .credits a {
-      color: #0f172a;
-      text-decoration: underline;
+    .credits a { color: var(--ink); pointer-events: auto; }
+
+    @media (max-width: 720px), (max-height: 520px) {
+      body { border-width: 5px; }
+      .hud { top: 10px; left: 10px; right: 10px; min-height: 44px; gap: 4px; padding: 5px; }
+      .badge { display: none; }
+      .stats { gap: 5px; }
+      #speedStat, #highStat { display: none; }
+      .mode-option { padding: 4px 5px; }
+      .instructions { left: 10px; bottom: 28px; }
+      #maze { inset: 78px 10px 48px; }
     }
   </style>
 </head>
 <body>
-  <div class="hud">
+  <nav class="hud" aria-label="Game controls">
     <span class="badge">🕹️ KTB</span>
     <div class="mode-toggle" role="group" aria-label="Game mode">
-      <button class="mode-option active" id="btnKillTheBug" data-mode="killthebug">KillTheBug</button>
-      <button class="mode-option" id="btnTypeBug" data-mode="typebug">TypeBug</button>
+      <button class="mode-option active" id="btnKillTheBug" data-mode="killthebug">Kill</button>
+      <button class="mode-option" id="btnTypeBug" data-mode="typebug">Type</button>
+      <button class="mode-option" id="btnBugMaze" data-mode="bugmaze">Maze</button>
     </div>
-    <span>Score: <span id="score">0</span></span>
-    <span>High: <span id="high">0</span></span>
-    <span class="lives" id="lives">❤️❤️❤️</span>
-    <span>Speed: <span id="delay">2500</span>ms</span>
-    <div class="controls">
-      <button class="restart-btn" id="restartBtn">Restart</button>
+    <div class="stats">
+      <span>Score: <b id="score">0</b></span>
+      <span id="highStat">High: <b id="high">0</b></span>
+      <span class="lives" id="lives" aria-label="Lives">❤️❤️❤️</span>
+      <span id="speedStat">Speed: <b id="delay">2500</b></span>
     </div>
-  </div>
+    <div class="controls"><button class="restart-btn" id="restartBtn">Restart</button></div>
+  </nav>
 
   <div class="instructions" id="instructions">
-    <strong>HOW TO PLAY:</strong> <strong>KillTheBug</strong> = click the moving 👾; <strong>TypeBug</strong> = press the letter on the bug (starts on Home Row keys to build typing speed). 3 misses = <strong>GAME OVER</strong>.
+    <strong>HOW TO PLAY:</strong> <strong>Kill</strong> — click the bug. <strong>Type</strong> — press its key. <strong>Maze</strong> — use arrow keys to catch the bug.
   </div>
 
-  <div id="bug" title="Zap the bug!">👾</div>
+  <div id="bug" title="Catch the bug!" aria-label="Game target">👾</div>
 
-  <footer class="credits">
-    credits to mainadev · <a href="mailto:willima09@gmail.com">willima09@gmail.com</a>
-  </footer>
+  <div id="maze" aria-label="Bug Maze game">
+    <div id="mazeBoard"><div id="mazeBug">👾</div></div>
+  </div>
 
-  <script>
-    const bug = document.getElementById("bug");
-    const scoreEl = document.getElementById("score");
-    const highEl = document.getElementById("high");
-    const livesEl = document.getElementById("lives");
-    const delayEl = document.getElementById("delay");
-    const btnKillTheBug = document.getElementById("btnKillTheBug");
-    const btnTypeBug = document.getElementById("btnTypeBug");
-    const restartBtn = document.getElementById("restartBtn");
+  <footer class="credits"><a href="https://mainadev.com" target="_blank" rel="noopener noreferrer">credits to mainadev</a></footer>
 
-    const HOME_ROW = ["F", "J", "D", "K", "S", "L", "A", "G", "H"];
-    const TOP_ROW = ["E", "I", "R", "U", "T", "Y", "W", "O", "Q", "P"];
-    const BOTTOM_ROW = ["C", "M", "V", "N", "X", "Z", "B"];
-
-    const baseDelay = 2500;
-    const minDelay = 650;
-    const speedGrowth = 1.07;
-
-    const startSize = 140;
-    const minSize = 56;
-    const shrinkCurve = 1.07;
-    const minClickGap = 140;
-
-    let score = 0;
-    let highScore = Number(localStorage.getItem("ktb_high") || 0);
-    let misses = 0;
-    let hitSinceMove = false;
-    let gameOver = false;
-    let lastClickTime = 0;
-    let rapidClicksInSpot = 0;
-    let mode = "killthebug"; // "killthebug" | "typebug"
-    let currentLetter = "";
-    let timer;
-
-    highEl.textContent = highScore;
-
-    function pickTypingLetter() {
-      let pool = HOME_ROW;
-      if (score >= 12) {
-        pool = [...HOME_ROW, ...TOP_ROW, ...BOTTOM_ROW];
-      } else if (score >= 5) {
-        pool = [...HOME_ROW, ...TOP_ROW];
-      }
-      let next = pool[Math.floor(Math.random() * pool.length)];
-      if (next === currentLetter && pool.length > 1) {
-        next = pool[(pool.indexOf(next) + 1) % pool.length];
-      }
-      currentLetter = next;
-    }
-
-    function renderBug() {
-      if (gameOver) return;
-      if (mode === "typebug") {
-        bug.innerHTML = `<div>👾</div><div class="key-tag">${currentLetter}</div>`;
-      } else {
-        bug.textContent = "👾";
-      }
-    }
-
-    function popConfetti(x, y, big = false) {
-      const pieces = big ? ["🎉", "✨", "🎊", "💥", "🌟", "🎈", "🎇", "🥳"] : ["🎉", "✨", "🎊", "💥"];
-      const spread = big ? 75 : 28;
-      const lift = big ? 65 : 25;
-      const fontSize = big ? 40 : 22;
-      const duration = big ? 1.5 : 0.75;
-
-      pieces.forEach((ch, i) => {
-        const c = document.createElement("span");
-        c.textContent = ch;
-        const angle = (i / pieces.length) * Math.PI * 2;
-        const dx = Math.cos(angle) * spread;
-        const dy = Math.sin(angle) * spread - lift * 0.4;
-        c.style.cssText = `position:fixed;left:${x}px;top:${y}px;font-size:${fontSize}px;pointer-events:none;z-index:100000;transition:transform ${duration}s ease-out,opacity ${duration}s ease-out;opacity:1`;
-        document.body.appendChild(c);
-        requestAnimationFrame(() => {
-          c.style.transform = `translate(${dx}px, ${dy}px) scale(${big ? 1.4 : 1.2})`;
-          c.style.opacity = "0";
-        });
-        setTimeout(() => c.remove(), duration * 1000 + 50);
-      });
-    }
-
-    function showLifeLost(x, y, livesLeft) {
-      const alertEl = document.createElement("div");
-      alertEl.textContent = `💔 -1 Life (${livesLeft} left)`;
-      alertEl.style.cssText = `position:fixed;left:${x}px;top:${y}px;transform:translate(-50%,0);font-family:inherit;font-weight:900;font-size:20px;color:#dc2626;text-shadow:0 2px 0 #fff;pointer-events:none;z-index:100001;transition:transform 2.8s ease-out,opacity 2.8s ease-out;opacity:1;white-space:nowrap`;
-      document.body.appendChild(alertEl);
-      requestAnimationFrame(() => {
-        alertEl.style.transform = "translate(-50%,-28px)";
-        alertEl.style.opacity = "0";
-      });
-      setTimeout(() => alertEl.remove(), 2850);
-    }
-
-    function getDelay() {
-      return Math.max(minDelay, Math.round(baseDelay / Math.pow(speedGrowth, score)));
-    }
-
-    function getBugSize() {
-      return Math.max(minSize, Math.round(startSize / Math.pow(shrinkCurve, score)));
-    }
-
-    function updateHud() {
-      scoreEl.textContent = score;
-      if (score > highScore) {
-        highScore = score;
-        localStorage.setItem("ktb_high", highScore);
-        highEl.textContent = highScore;
-      }
-      const left = Math.max(0, 3 - misses);
-      livesEl.textContent = "❤️".repeat(left) + "🖤".repeat(misses);
-      delayEl.textContent = getDelay();
-    }
-
-    function moveBugNow() {
-      const size = parseInt(bug.style.fontSize, 10) || minSize;
-      const maxX = Math.max(20, window.innerWidth - size - 40);
-      const maxY = Math.max(90, window.innerHeight - size - 110);
-      bug.style.left = (20 + Math.random() * maxX) + "px";
-      bug.style.top = (85 + Math.random() * maxY) + "px";
-      hitSinceMove = false;
-      rapidClicksInSpot = 0;
-      if (mode === "typebug") {
-        pickTypingLetter();
-        renderBug();
-      }
-    }
-
-    function endGame() {
-      gameOver = true;
-      clearTimeout(timer);
-      const rect = bug.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-
-      bug.style.fontSize = "116px";
-      bug.style.transition = "transform 3.4s ease-out, opacity 3.4s ease-out";
-      bug.innerHTML = `<div>🏆</div><div style="font-size:34px;font-weight:900;letter-spacing:2px;color:#dc2626;text-shadow:2px 2px 0 #0f172a;margin-top:6px">GAME OVER</div>`;
-      popConfetti(cx, cy, true);
-
-      requestAnimationFrame(() => {
-        bug.style.transform = "translateY(-35px)";
-        bug.style.opacity = "0";
-      });
-    }
-
-    function scheduleNextMove() {
-      if (gameOver) return;
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        if (!hitSinceMove) {
-          misses++;
-          const livesLeft = Math.max(0, 3 - misses);
-          const rect = bug.getBoundingClientRect();
-          showLifeLost(rect.left + rect.width / 2, rect.top, livesLeft);
-          updateHud();
-          if (misses >= 3) {
-            endGame();
-            return;
-          }
-        }
-        moveBugNow();
-        scheduleNextMove();
-      }, getDelay());
-    }
-
-    function registerHit(x, y) {
-      if (gameOver) return;
-      const now = performance.now();
-      if (now - lastClickTime < minClickGap) return;
-      lastClickTime = now;
-
-      hitSinceMove = true;
-      rapidClicksInSpot++;
-      score++;
-
-      popConfetti(x, y, false);
-      bug.style.fontSize = getBugSize() + "px";
-      updateHud();
-
-      if (mode === "typebug") {
-        moveBugNow();
-      } else if (rapidClicksInSpot >= 2) {
-        moveBugNow();
-      }
-
-      scheduleNextMove();
-    }
-
-    function setMode(nextMode) {
-      mode = nextMode;
-      btnKillTheBug.classList.toggle("active", mode === "killthebug");
-      btnTypeBug.classList.toggle("active", mode === "typebug");
-      btnKillTheBug.blur();
-      btnTypeBug.blur();
-      initGame();
-    }
-
-    function initGame() {
-      clearTimeout(timer);
-      score = 0;
-      misses = 0;
-      hitSinceMove = false;
-      gameOver = false;
-      rapidClicksInSpot = 0;
-
-      bug.style.transition = "font-size 0.2s ease, top 0.12s ease, left 0.12s ease";
-      bug.style.transform = "none";
-      bug.style.opacity = "1";
-      bug.style.fontSize = startSize + "px";
-      bug.style.left = "90px";
-      bug.style.top = "110px";
-
-      if (mode === "typebug") pickTypingLetter();
-      renderBug();
-      updateHud();
-      scheduleNextMove();
-    }
-
-    bug.addEventListener("click", (e) => {
-      if (mode !== "killthebug") return;
-      registerHit(e.clientX, e.clientY);
-    });
-
-    window.addEventListener("keydown", (e) => {
-      if (mode !== "typebug" || gameOver) return;
-      if (e.key.toUpperCase() === currentLetter) {
-        const rect = bug.getBoundingClientRect();
-        registerHit(rect.left + rect.width / 2, rect.top + rect.height / 2);
-      }
-    });
-
-    btnKillTheBug.addEventListener("click", () => setMode("killthebug"));
-    btnTypeBug.addEventListener("click", () => setMode("typebug"));
-    restartBtn.addEventListener("click", () => {
-      restartBtn.blur();
-      initGame();
-    });
-
-    initGame();
-  </script>
+  <script src="game.js"></script>
 </body>
 </html>
